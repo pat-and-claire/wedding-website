@@ -15,7 +15,7 @@ window.PC_PARTIES = [
   { id: 'andrew', pw: 'Ilovelarkin', people: ['Andrew', 'Claudelle'], lodging: 'Villa Barsocchini', ev: 'NYNY', intro: 'hockey' },
   { id: 'anna', pw: 'ericliebl', people: ['Anna', 'Ivan'], lodging: 'Villa Barsocchini', ev: 'NYNY', intro: 'basketball' },
   { id: 'molly', pw: 'fritabatidos', people: ['Molly', 'Caleb'], lodging: 'Villa Barsocchini', ev: 'NYNY', intro: 'basketball' },
-  { id: 'hannah', pw: 'lasagna', people: ['Hannah', 'Andrew'], lodging: 'Villa Barsocchini', ev: 'NYNY', intro: 'hockey' },
+  { id: 'hannah', pw: 'lasagna', people: ['Hanna', 'Andrew'], lodging: 'Villa Barsocchini', ev: 'NYNY', intro: 'hockey' },
   { id: 'bridget', pw: 'maltaforever', people: ['Bridget', 'Will'], lodging: 'Villa Barsocchini', ev: 'YYYY', intro: 'hockey' },
   { id: 'niall', pw: 'gobirds', people: ['Niall'], lodging: 'Villa Regina', ev: 'NYNY', intro: 'basketball' },
   { id: 'mo', pw: 'yinzer', people: ['Mo'], lodging: 'Villa Regina', ev: 'NYNY', intro: 'basketball' },
