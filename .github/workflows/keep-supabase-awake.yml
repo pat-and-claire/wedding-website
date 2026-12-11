@@ -8,6 +8,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sf "${{ secrets.SUPABASE_URL }}/rest/v1/rsvps?select=party_id&limit=1" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}"
+          curl -sS -w "\nHTTP %{http_code}\n" "${{ secrets.SUPABASE_URL }}/rest/v1/rsvps?select=party_id&limit=1" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}"
