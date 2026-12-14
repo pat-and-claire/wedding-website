@@ -234,16 +234,33 @@ class Component extends DCLogic {
     // Apple's public iTunes Search API. No key needed. country=it limits results to the Italian store.
     var url = 'https://itunes.apple.com/search?country=it&media=music&entity=song&limit=12&term=' + encodeURIComponent(q);
     // Apple's documented callback (JSONP) format works from any site without cross-origin headers.
-    new Promise(function (resolve, reject) {
-      var cb = 'pcItunes' + n + '_' + Date.now();
-      var tag = document.createElement('script');
-      var done = function () { try { delete window[cb]; } catch (e) { window[cb] = undefined; } tag.remove(); };
-      var timeout = setTimeout(function () { done(); reject(new Error('timeout')); }, 8000);
-      window[cb] = function (data) { clearTimeout(timeout); done(); resolve(data); };
-      tag.onerror = function () { clearTimeout(timeout); done(); reject(new Error('blocked')); };
-      tag.src = url + '&callback=' + cb;
-      document.head.appendChild(tag);
-    }).then(function (d) {
+    // On phones Apple redirects this request into the Music app instead of returning results.
+    var direct = function (wait) {
+      return new Promise(function (resolve, reject) {
+        var cb = 'pcItunes' + n + '_' + Date.now();
+        var tag = document.createElement('script');
+        var done = function () { try { delete window[cb]; } catch (e) { window[cb] = undefined; } tag.remove(); };
+        var timeout = setTimeout(function () { done(); reject(new Error('timeout')); }, wait);
+        window[cb] = function (data) { clearTimeout(timeout); done(); resolve(data); };
+        tag.onerror = function () { clearTimeout(timeout); done(); reject(new Error('blocked')); };
+        tag.src = url + '&callback=' + cb;
+        document.head.appendChild(tag);
+      });
+    };
+    // The itunes-search Supabase function asks Apple from the server, which works for phones too.
+    var viaServer = function () {
+      var c = self.cfg();
+      if (!c.url) return Promise.reject(new Error('no server'));
+      return fetch(c.url + '/functions/v1/itunes-search?term=' + encodeURIComponent(q))
+        .then(function (r) { if (!r.ok) throw new Error('server ' + r.status); return r.json(); });
+    };
+    var ua = navigator.userAgent || '';
+    var phone = /iPhone|iPad|iPod|Android|Mobi/i.test(ua) ||
+      (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var lookup = phone
+      ? viaServer().catch(function () { return direct(8000); })
+      : direct(5000).catch(function () { return viaServer(); });
+    lookup.then(function (d) {
       if (n !== self.seq) return;
       var res = (d.results || []).map(function (t) {
         return {
